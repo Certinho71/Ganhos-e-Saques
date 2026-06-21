@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ganhos e Saques - Monetize Links</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FF0000;
+            --primary-dark: #CC0000;
+            --secondary: #333333;
+            --gray: #666666;
+            --light-gray: #f5f5f5;
+            --white: #ffffff;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --info: #2196F3;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light-gray);
+            color: var(--secondary);
+            min-height: 100vh;
+        }
+
+        #app {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--white);
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: var(--primary);
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--white);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-icons { display: flex; gap: 6px; }
+
+        /* Header */
+        .app-header {
+            background: var(--primary);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--white);
+        }
+
+        .app-header .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-header .logo i { font-size: 28px; }
+        .app-header .logo h1 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .app-header .header-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .app-header .header-actions button {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+            padding-bottom: 80px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Auth */
+        .auth-page {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 40px 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            justify-content: center;
+        }
+
+        .auth-page .auth-logo {
+            text-align: center;
+            color: var(--white);
+            margin-bottom: 40px;
+        }
+
+        .auth-page .auth-logo i {
+            font-size: 56px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .auth-page .auth-logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .auth-page .auth-logo p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        .auth-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .auth-card .form-group {
+            margin-bottom: 16px;
+        }
+
+        .auth-card .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .auth-card .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+            background: var(--light-gray);
+        }
+
+        .auth-card .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+        }
+
+        .auth-card .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+
+        .auth-card .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255,0,0,0.3);
+        }
+
+        .auth-card .auth-switch {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .auth-card .auth-switch a {
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .auth-card .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .auth-card .error-message.show { display: block; }
+
+        /* Dashboard */
+        .dashboard-header {
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            border-radius: 0 0 24px 24px;
+        }
+
+        .dashboard-header .greeting {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .dashboard-header .user-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 4px 0 16px;
+        }
+
+        .balance-card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .balance-card .balance-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+
+        .balance-card .balance-amount {
+            font-size: 40px;
+            font-weight: 700;
+            margin: 8px 0 16px;
+        }
+
+        .balance-card .balance-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .balance-card .balance-actions button {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .balance-card .balance-actions .btn-withdraw {
+            background: var(--white);
+            color: var(--primary);
+        }
+
+        .balance-card .balance-actions .btn-withdraw:hover { transform: scale(1.05); }
+
+        .balance-card .balance-actions .btn-history {
+            background: rgba(255,255,255,0.2);
+            color: var(--white);
+        }
+
+        .balance-card .balance-actions .btn-history:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            padding: 16px 20px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-card .stat-icon { font-size: 24px; margin-bottom: 4px; }
+        .stat-card .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+        .stat-card .stat-label {
+            font-size: 11px;
+            color: var(--gray);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            padding: 0 20px 20px;
+        }
+
+        .quick-actions .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .action-item {
+            background: var(--white);
+            padding: 16px 8px;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .action-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .action-item i {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .action-item .action-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--gray);
+        }
+
+        /* Links Page */
+        .links-header {
+            padding: 16px 20px;
+            background: var(--white);
+            border-bottom: 1px solid #eee;
+        }
+
+        .links-header .add-link-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .links-header .add-link-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .links-list {
+            padding: 16px 20px;
+        }
+
+        .link-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 12px;
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+            cursor: pointer;
+        }
+
+        .link-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+        }
+
+        .link-card .link-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .link-card .link-url {
+            font-size: 13px;
+            color: var(--gray);
+            word-break: break-all;
+            margin-bottom: 12px;
+        }
+
+        .link-card .link-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            background: var(--light-gray);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .link-card .link-stats .stat-item {
+            text-align: center;
+        }
+
+        .link-card .link-stats .stat-item .number {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .link-card .link-stats .stat-item .label {
+            font-size: 10px;
+            color: var(--gray);
+            text-transform: uppercase;
+        }
+
+        .link-card .link-stats .stat-item .number.earning {
+            color: var(--success);
+        }
+
+        .link-card .link-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .link-card .link-actions button {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .link-card .link-actions .btn-copy {
+            background: var(--info);
+            color: var(--white);
+        }
+
+        .link-card .link-actions .btn-copy:hover {
+            background: #1976D2;
+        }
+
+        .link-card .link-actions .btn-share {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .link-card .link-actions .btn-share:hover {
+            background: #388E3C;
+        }
+
+        .link-card .link-actions .btn-delete {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .link-card .link-actions .btn-delete:hover {
+            background: #ffcdd2;
+        }
+
+        .link-card .link-status {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .link-card .link-status.active {
+            background: #e8f5e9;
+            color: var(--success);
+        }
+
+        .link-card .link-status.inactive {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius);
+            max-width: 440px;
+            width: 100%;
+            padding: 24px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-content .modal-header h2 {
+            font-size: 20px;
+            color: var(--secondary);
+        }
+
+        .modal-content .modal-header .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-content .form-group { margin-bottom: 16px; }
+
+        .modal-content .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .modal-content .form-group input,
+        .modal-content .form-group textarea,
+        .modal-content .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .modal-content .form-group input:focus,
+        .modal-content .form-group textarea:focus,
+        .modal-content .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .modal-content .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .modal-content .form-group .helper {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .modal-content .form-group .earning-preview {
+            padding: 12px;
+            background: var(--light-gray);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-content .form-group .earning-preview .label {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .modal-content .form-group .earning-preview .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .modal-content .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-content .btn-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Wallet */
+        .wallet-header {
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .wallet-header .wallet-balance {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+        .wallet-header .wallet-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .wallet-tabs {
+            display: flex;
+            background: var(--white);
+            border-bottom: 1px solid #eee;
+        }
+
+        .wallet-tabs button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            background: none;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .wallet-tabs button.active {
+            color: var(--primary);
+        }
+
+        .wallet-tabs button.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .wallet-content { padding: 16px 20px; }
+
+        .transaction-item {
+            background: var(--white);
+            padding: 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transaction-item .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .transaction-item .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .transaction-item .transaction-icon.earning {
+            background: #e8f5e9;
+            color: var(--success);
+        }
+
+        .transaction-item .transaction-icon.withdrawal {
+            background: #fff3e0;
+            color: var(--warning);
+        }
+
+        .transaction-item .transaction-details .transaction-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .transaction-item .transaction-details .transaction-date {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .transaction-item .transaction-amount {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .transaction-item .transaction-amount.positive { color: var(--success); }
+        .transaction-item .transaction-amount.negative { color: var(--primary); }
+
+        .transaction-item .transaction-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .transaction-item .transaction-status.completed {
+            background: #e8f5e9;
+            color: var(--success);
+        }
+
+        .transaction-item .transaction-status.pending {
+            background: #fff3e0;
+            color: var(--warning);
+        }
+
+        /* Withdraw */
+        .withdraw-container { padding: 20px; }
+
+        .withdraw-container .withdraw-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .withdraw-container .withdraw-card .withdraw-amount {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .withdraw-container .withdraw-card .amount-input {
+            font-size: 32px;
+            font-weight: 700;
+            border: none;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 8px 0;
+            width: 100%;
+            transition: var(--transition);
+        }
+
+        .withdraw-container .withdraw-card .amount-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .withdraw-container .withdraw-card .pix-input { margin-top: 16px; }
+
+        .withdraw-container .withdraw-card .pix-input label {
+            font-size: 14px;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .withdraw-container .withdraw-card .pix-input input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .withdraw-container .withdraw-card .pix-input input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .withdraw-container .withdraw-card .withdraw-info {
+            margin: 20px 0;
+            padding: 16px;
+            background: var(--light-gray);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .withdraw-container .withdraw-card .withdraw-info strong {
+            color: var(--secondary);
+        }
+
+        .withdraw-container .withdraw-card .btn-withdraw {
+            width: 100%;
+            padding: 14px;
+            background: var(--success);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .withdraw-container .withdraw-card .btn-withdraw:hover {
+            background: #43a047;
+        }
+
+        .withdraw-container .withdraw-card .withdraw-message {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .withdraw-container .withdraw-card .withdraw-message.success {
+            display: block;
+            background: #e8f5e9;
+            color: var(--success);
+        }
+
+        .withdraw-container .withdraw-card .withdraw-message.error {
+            display: block;
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--white);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 16px;
+            border-top: 1px solid #eee;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            z-index: 100;
+            display: none;
+        }
+
+        .bottom-nav button {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+            color: var(--gray);
+            font-size: 12px;
+            transition: var(--transition);
+            padding: 4px 16px;
+            position: relative;
+        }
+
+        .bottom-nav button i {
+            font-size: 22px;
+            transition: var(--transition);
+        }
+
+        .bottom-nav button.active { color: var(--primary); }
+
+        .bottom-nav button.active i { transform: translateY(-2px); }
+
+        .bottom-nav button .nav-badge {
+            position: absolute;
+            top: -4px;
+            right: 4px;
+            background: var(--primary);
+            color: var(--white);
+            font-size: 10px;
+            font-weight: 700;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 90%;
+            max-width: 420px;
+        }
+
+        .toast {
+            background: #333;
+            color: var(--white);
+            padding: 14px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--primary); }
+        .toast.info { background: var(--info); }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .loading-overlay.show { display: flex; }
+
+        .loading-overlay .loading-content {
+            background: var(--white);
+            padding: 32px;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+
+        .loading-overlay .loading-content .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e0e0e0;
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 0.6s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state .sub {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .auth-page { padding: 20px 16px; }
+            .balance-card .balance-amount { font-size: 32px; }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 8px;
+                padding: 12px 16px;
+            }
+            .stat-card .stat-value { font-size: 16px; }
+            .link-card .link-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--light-gray); }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Loading -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <p id="loadingText">Carregando...</p>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span class="time" id="statusTime">15:23</span>
+            <div class="status-icons">
+                <i class="fas fa-signal"></i>
+                <i class="fas fa-wifi"></i>
+                <i class="fas fa-battery-three-quarters"></i>
+            </div>
+        </div>
+
+        <!-- Auth Page -->
+        <div class="page active" id="authPage">
+            <div class="auth-page">
+                <div class="auth-logo">
+                    <i class="fas fa-link"></i>
+                    <h1>Ganhos e Saques</h1>
+                    <p>Monetize compartilhando links</p>
+                </div>
+
+                <div class="auth-card" id="authCard">
+                    <div class="error-message" id="authError"></div>
+
+                    <div id="loginForm">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="loginEmail" placeholder="seu@email.com" value="demo@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Senha</label>
+                            <input type="password" id="loginPassword" placeholder="••••••••" value="123456">
+                        </div>
+                        <button class="btn-primary" onclick="handleLogin()">
+                            <span id="loginBtnText">Entrar</span>
+                        </button>
+                        <div class="auth-switch">
+                            Não tem uma conta? <a onclick="showRegister()">Registre-se</a>
+                        </div>
+                    </div>
+
+                    <div id="registerForm" style="display:none;">
+                        <div class="form-group">
+                            <label>Nome</label>
+                            <input type="text" id="registerName" placeholder="Seu nome completo">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="registerEmail" placeholder="seu@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Senha</label>
+                            <input type="password" id="registerPassword" placeholder="••••••••">
+                        </div>
+                        <button class="btn-primary" onclick="handleRegister()">
+                            <span id="registerBtnText">Criar Conta</span>
+                        </button>
+                        <div class="auth-switch">
+                            Já tem uma conta? <a onclick="showLogin()">Entrar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <div class="page" id="mainApp">
+            <div class="app-header">
+                <div class="logo">
+                    <i class="fas fa-link"></i>
+                    <h1>Ganhos e Saques</h1>
+                </div>
+                <div class="header-actions">
+                    <button onclick="logout()" title="Sair">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div class="page active" id="dashboardPage">
+                <div class="dashboard-header">
+                    <div class="greeting">Olá,</div>
+                    <div class="user-name" id="userName">Usuário Demo</div>
+                    <div class="balance-card">
+                        <div class="balance-label">Saldo Disponível</div>
+                        <div class="balance-amount" id="dashboardBalance">R$ 12,50</div>
+                        <div class="balance-actions">
+                            <button class="btn-withdraw" onclick="navigateTo('withdraw')">
+                                <i class="fas fa-hand-holding-usd"></i> Sacar
+                            </button>
+                            <button class="btn-history" onclick="navigateTo('wallet')">
+                                <i class="fas fa-history"></i> Histórico
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color: var(--success);">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="stat-value" id="totalEarned">R$ 0,00</div>
+                        <div class="stat-label">Total Ganho</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color: var(--warning);">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="stat-value" id="totalWithdrawn">R$ 0,00</div>
+                        <div class="stat-label">Total Sacado</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color: var(--info);">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-value" id="totalClicks">0</div>
+                        <div class="stat-label">Total Cliques</div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <div class="section-title">Ações Rápidas</div>
+                    <div class="action-grid">
+                        <div class="action-item" onclick="navigateTo('links')">
+                            <i class="fas fa-link" style="color: var(--primary);"></i>
+                            <div class="action-label">Links</div>
+                        </div>
+                        <div class="action-item" onclick="openAddLinkModal()">
+                            <i class="fas fa-plus-circle" style="color: var(--success);"></i>
+                            <div class="action-label">Novo Link</div>
+                        </div>
+                        <div class="action-item" onclick="navigateTo('wallet')">
+                            <i class="fas fa-wallet" style="color: var(--warning);"></i>
+                            <div class="action-label">Carteira</div>
+                        </div>
+                        <div class="action-item" onclick="showToast('Em breve!', 'info')">
+                            <i class="fas fa-headset" style="color: #9C27B0;"></i>
+                            <div class="action-label">Suporte</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Links Page -->
+            <div class="page" id="linksPage">
+                <div class="links-header">
+                    <button class="add-link-btn" onclick="openAddLinkModal()">
+                        <i class="fas fa-plus-circle"></i> Criar Link de Monetização
+                    </button>
+                </div>
+                <div class="links-list" id="linksList">
+                    <div class="empty-state">
+                        <i class="fas fa-link"></i>
+                        <p>Nenhum link cadastrado</p>
+                        <p class="sub">Crie seu primeiro link de monetização</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wallet Page -->
+            <div class="page" id="walletPage">
+                <div class="wallet-header">
+                    <div class="wallet-label">Saldo Disponível</div>
+                    <div class="wallet-balance" id="walletBalance">R$ 0,00</div>
+                </div>
+                <div class="wallet-tabs">
+                    <button class="active" onclick="switchWalletTab('transactions', this)">Transações</button>
+                    <button onclick="switchWalletTab('withdraw', this)">Saque</button>
+                </div>
+                <div class="wallet-content" id="walletContent">
+                    <div id="transactionsTab">
+                        <div id="transactionsList">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <p>Nenhuma transação encontrada</p>
+                                <p class="sub">Compartilhe links para começar a ganhar!</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="withdrawTab" style="display:none;">
+                        <div class="withdraw-container">
+                            <div class="withdraw-card">
+                                <div class="withdraw-amount">Valor do Saque</div>
+                                <input type="number" class="amount-input" id="withdrawAmount" 
+                                       placeholder="0,00" step="0.01" min="10">
+                                <div class="pix-input">
+                                    <label>Chave PIX</label>
+                                    <input type="text" id="pixKey" placeholder="Email, CPF, telefone ou chave aleatória">
+                                </div>
+                                <div class="withdraw-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    <p>Valor mínimo para saque: <strong>R$ 10,00</strong></p>
+                                    <p style="margin-top: 4px;">Os saques são processados em até 24h úteis.</p>
+                                    <p style="margin-top: 4px;">Saldo disponível: <strong id="withdrawBalance">R$ 0,00</strong></p>
+                                </div>
+                                <div class="withdraw-message" id="withdrawMessage"></div>
+                                <button class="btn-withdraw" onclick="handleWithdraw()">
+                                    <i class="fas fa-hand-holding-usd"></i> Solicitar Saque
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Nav -->
+        <div class="bottom-nav" id="bottomNav">
+            <button class="active" onclick="navigateTo('dashboard')">
+                <i class="fas fa-home"></i>
+                <span>Início</span>
+            </button>
+            <button onclick="navigateTo('links')">
+                <i class="fas fa-link"></i>
+                <span>Links</span>
+                <span class="nav-badge" id="linksBadge" style="display:none;">0</span>
+            </button>
+            <button onclick="navigateTo('wallet')">
+                <i class="fas fa-wallet"></i>
+                <span>Carteira</span>
+            </button>
+        </div>
+
+        <!-- Add Link Modal -->
+        <div class="modal-overlay" id="addLinkModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-link" style="color: var(--primary);"></i> Criar Link de Monetização</h2>
+                    <button class="close-btn" onclick="closeAddLinkModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label>Nome do Link <span style="color: var(--primary);">*</span></label>
+                    <input type="text" id="linkName" placeholder="Ex: Meu Vídeo Top, Promoção Especial">
+                </div>
+                <div class="form-group">
+                    <label>URL de Destino <span style="color: var(--primary);">*</span></label>
+                    <input type="url" id="linkDestination" placeholder="https://seusite.com/pagina">
+                    <div class="helper">URL para onde os usuários serão redirecionados</div>
+                </div>
+                <div class="form-group">
+                    <label>Valor por Clique (R$) <span style="color: var(--primary);">*</span></label>
+                    <input type="number" id="linkValue" placeholder="0.50" step="0.01" min="0.01" value="0.50">
+                    <div class="helper">Quanto você ganha por cada clique no seu link</div>
+                </div>
+                <div class="form-group">
+                    <label>Categoria</label>
+                    <select id="linkCategory">
+                        <option value="geral">Geral</option>
+                        <option value="video">Vídeo</option>
+                        <option value="produto">Produto</option>
+                        <option value="servico">Serviço</option>
+                        <option value="promocao">Promoção</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Descrição (opcional)</label>
+                    <textarea id="linkDescription" placeholder="Descreva o que é este link..."></textarea>
+                </div>
+                <div class="form-group">
+                    <div class="earning-preview">
+                        <span class="label">💰 Ganho por clique:</span>
+                        <span class="value" id="earningPreview">R$ 0,50</span>
+                    </div>
+                </div>
+                <button class="btn-submit" onclick="createLink()">
+                    <i class="fas fa-plus-circle"></i> Criar Link
+                </button>
+            </div>
+        </div>
+
+        <!-- Link Details Modal -->
+        <div class="modal-overlay" id="linkDetailsModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="detailLinkTitle">Detalhes do Link</h2>
+                    <button class="close-btn" onclick="closeLinkDetails()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="linkDetailsContent">
+                    <!-- Preenchido dinamicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // ===== DATA STORE =====
+        // =============================================
+        const DB = {
+            users: [],
+            links: [],
+            clicks: [],
+            transactions: [],
+            currentUser: null,
+            linkIdCounter: 1000
+        };
+
+        // =============================================
+        // ===== TOAST SYSTEM =====
+        // =============================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 
+                         type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // =============================================
+        // ===== LOADING SYSTEM =====
+        // =============================================
+        function showLoading(text = 'Carregando...') {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+
+        // =============================================
+        // ===== AUTH SYSTEM =====
+        // =============================================
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('authError').className = 'error-message';
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('authError').className = 'error-message';
+        }
+
+        function showAuthError(message) {
+            const errorEl = document.getElementById('authError');
+            errorEl.textContent = message;
+            errorEl.className = 'error-message show';
+        }
+
+        async function handleRegister() {
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+
+            if (!name || !email || !password) {
+                showAuthError('Preencha todos os campos');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAuthError('A senha deve ter pelo menos 6 caracteres');
+                return;
+            }
+
+            if (DB.users.find(u => u.email === email)) {
+                showAuthError('Email já cadastrado');
+                return;
+            }
+
+            showLoading('Criando conta...');
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            const user = {
+                id: Date.now().toString(),
+                name,
+                email,
+                password,
+                balance: 0,
+                totalEarned: 0,
+                totalWithdrawn: 0,
+                totalClicks: 0,
+                createdAt: new Date().toISOString()
+            };
+
+            DB.users.push(user);
+            DB.currentUser = user;
+
+            hideLoading();
+            showToast('Conta criada com sucesso! 🎉');
+            enterApp();
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showAuthError('Preencha todos os campos');
+                return;
+            }
+
+            showLoading('Entrando...');
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            const user = DB.users.find(u => u.email === email && u.password === password);
+
+            if (!user) {
+                hideLoading();
+                showAuthError('Email ou senha incorretos');
+                return;
+            }
+
+            DB.currentUser = user;
+            hideLoading();
+            showToast(`Bem-vindo de volta, ${user.name}! 👋`);
+            enterApp();
+        }
+
+        function logout() {
+            DB.currentUser = null;
+            document.getElementById('mainApp').classList.remove('active');
+            document.getElementById('authPage').classList.add('active');
+            document.getElementById('bottomNav').style.display = 'none';
+            showToast('Até logo! 👋', 'info');
+        }
+
+        // =============================================
+        // ===== APP NAVIGATION =====
+        // =============================================
+        function enterApp() {
+            document.getElementById('authPage').classList.remove('active');
+            document.getElementById('mainApp').classList.add('active');
+            document.getElementById('bottomNav').style.display = 'flex';
+            document.getElementById('userName').textContent = DB.currentUser.name;
+            updateDashboard();
+            loadLinks();
+            updateWallet();
+        }
+
+        function navigateTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            
+            if (page === 'dashboard') {
+                document.getElementById('dashboardPage').classList.add('active');
+                updateDashboard();
+            } else if (page === 'links') {
+                document.getElementById('linksPage').classList.add('active');
+                loadLinks();
+            } else if (page === 'wallet') {
+                document.getElementById('walletPage').classList.add('active');
+                updateWallet();
+            } else if (page === 'withdraw') {
+                document.getElementById('walletPage').classList.add('active');
+                switchWalletTab('withdraw', document.querySelector('.wallet-tabs button:last-child'));
+                updateWallet();
+            }
+
+            const navButtons = document.querySelectorAll('.bottom-nav button');
+            navButtons.forEach(btn => btn.classList.remove('active'));
+            const pageMap = { 'dashboard': 0, 'links': 1, 'wallet': 2, 'withdraw': 2 };
+            if (pageMap[page] !== undefined) navButtons[pageMap[page]].classList.add('active');
+        }
+
+        // =============================================
+        // ===== DASHBOARD =====
+        // =============================================
+        function updateDashboard() {
+            if (!DB.currentUser) return;
+            const user = DB.currentUser;
+            
+            document.getElementById('dashboardBalance').textContent = `R$ ${user.balance.toFixed(2)}`;
+            
+            const userTransactions = DB.transactions.filter(t => t.userId === user.id);
+            const totalEarned = userTransactions
+                .filter(t => t.type === 'earning')
+                .reduce((sum, t) => sum + t.amount, 0);
+            const totalWithdrawn = userTransactions
+                .filter(t => t.type === 'withdrawal' && t.status === 'completed')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            document.getElementById('totalEarned').textContent = `R$ ${totalEarned.toFixed(2)}`;
+            document.getElementById('totalWithdrawn').textContent = `R$ ${totalWithdrawn.toFixed(2)}`;
+            
+            const userClicks = DB.clicks.filter(c => c.userId === user.id);
+            document.getElementById('totalClicks').textContent = userClicks.length;
+        }
+
+        // =============================================
+        // ===== LINK SYSTEM =====
+        // =============================================
+        function getLinksForUser() {
+            return DB.links.filter(l => l.userId === DB.currentUser?.id);
+        }
+
+        function loadLinks() {
+            const container = document.getElementById('linksList');
+            let links = getLinksForUser();
+
+            links.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            if (links.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-link"></i>
+                        <p>Nenhum link cadastrado</p>
+                        <p class="sub">Clique em "Criar Link de Monetização" para começar</p>
+                    </div>
+                `;
+                document.getElementById('linksBadge').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('linksBadge').style.display = 'flex';
+            document.getElementById('linksBadge').textContent = links.length;
+
+            container.innerHTML = links.map(link => {
+                const linkClicks = DB.clicks.filter(c => c.linkId === link.id);
+                const totalClicks = linkClicks.length;
+                const totalEarned = linkClicks.reduce((sum, c) => sum + c.value, 0);
+                const uniqueVisitors = new Set(linkClicks.map(c => c.ip || c.sessionId)).size;
+
+                return `
+                    <div class="link-card" onclick="showLinkDetails('${link.id}')">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div class="link-title">${link.name}</div>
+                                <div class="link-url">
+                                    <a href="#" onclick="event.stopPropagation(); trackClick('${link.id}')" target="_blank">
+                                        ${link.destinationUrl}
+                                    </a>
+                                </div>
+                            </div>
+                            <span class="link-status ${link.active ? 'active' : 'inactive'}">
+                                ${link.active ? '● Ativo' : '● Inativo'}
+                            </span>
+                        </div>
+                        
+                        <div class="link-stats">
+                            <div class="stat-item">
+                                <div class="number">${totalClicks}</div>
+                                <div class="label">Cliques</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="number earning">R$ ${totalEarned.toFixed(2)}</div>
+                                <div class="label">Ganhos</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="number">${uniqueVisitors}</div>
+                                <div class="label">Visitantes</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="number">${link.value.toFixed(2)}</div>
+                                <div class="label">Valor/Clique</div>
+                            </div>
+                        </div>
+
+                        <div class="link-actions" onclick="event.stopPropagation();">
+                            <button class="btn-copy" onclick="copyLink('${link.id}')">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button class="btn-share" onclick="shareLink('${link.id}')">
+                                <i class="fas fa-share-alt"></i> Compartilhar
+                            </button>
+                            <button class="btn-delete" onclick="deleteLink('${link.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =============================================
+        // ===== CREATE LINK =====
+        // =============================================
+        function openAddLinkModal() {
+            if (!DB.currentUser) {
+                showToast('Faça login para criar links', 'error');
+                return;
+            }
+            document.getElementById('addLinkModal').classList.add('show');
+            document.getElementById('linkName').value = '';
+            document.getElementById('linkDestination').value = '';
+            document.getElementById('linkValue').value = '0.50';
+            document.getElementById('linkCategory').value = 'geral';
+            document.getElementById('linkDescription').value = '';
+            updateEarningPreview();
+        }
+
+        function closeAddLinkModal() {
+            document.getElementById('addLinkModal').classList.remove('show');
+        }
+
+        function updateEarningPreview() {
+            const value = parseFloat(document.getElementById('linkValue').value) || 0;
+            document.getElementById('earningPreview').textContent = `R$ ${value.toFixed(2)}`;
+        }
+
+        document.getElementById('linkValue').addEventListener('input', updateEarningPreview);
+
+        function createLink() {
+            const name = document.getElementById('linkName').value.trim();
+            const destinationUrl = document.getElementById('linkDestination').value.trim();
+            const value = parseFloat(document.getElementById('linkValue').value);
+            const category = document.getElementById('linkCategory').value;
+            const description = document.getElementById('linkDescription').value.trim();
+
+            if (!name) {
+                showToast('Por favor, insira um nome para o link', 'error');
+                return;
+            }
+
+            if (!destinationUrl) {
+                showToast('Por favor, insira a URL de destino', 'error');
+                return;
+            }
+
+            if (!destinationUrl.startsWith('http://') && !destinationUrl.startsWith('https://')) {
+                showToast('URL deve começar com http:// ou https://', 'error');
+                return;
+            }
+
+            if (!value || value <= 0) {
+                showToast('O valor por clique deve ser maior que 0', 'error');
+                return;
+            }
+
+            const linkId = `LNK${String(DB.linkIdCounter++).padStart(4, '0')}`;
+
+            const newLink = {
+                id: linkId,
+                userId: DB.currentUser.id,
+                name,
+                destinationUrl,
+                value,
+                category,
+                description,
+                active: true,
+                createdAt: new Date().toISOString(),
+                clicks: 0,
+                earnings: 0
+            };
+
+            DB.links.push(newLink);
+            closeAddLinkModal();
+            showToast(`✅ Link "${name}" criado com sucesso!`);
+            loadLinks();
+            updateDashboard();
+        }
+
+        // =============================================
+        // ===== TRACK CLICKS =====
+        // =============================================
+        function trackClick(linkId) {
+            const link = DB.links.find(l => l.id === linkId);
+            if (!link) {
+                showToast('Link não encontrado', 'error');
+                return;
+            }
+
+            if (!link.active) {
+                showToast('Este link está inativo', 'error');
+                return;
+            }
+
+            let sessionId = localStorage.getItem('sessionId');
+            if (!sessionId) {
+                sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('sessionId', sessionId);
+            }
+
+            const click = {
+                id: 'click_' + Date.now(),
+                linkId: link.id,
+                userId: link.userId,
+                value: link.value,
+                sessionId: sessionId,
+                ip: '127.0.0.1',
+                userAgent: navigator.userAgent,
+                timestamp: new Date().toISOString()
+            };
+
+            DB.clicks.push(click);
+
+            const user = DB.users.find(u => u.id === link.userId);
+            if (user) {
+                user.balance += link.value;
+                user.totalEarned += link.value;
+                user.totalClicks = (user.totalClicks || 0) + 1;
+            }
+
+            DB.transactions.push({
+                id: 'trans_' + Date.now(),
+                userId: link.userId,
+                type: 'earning',
+                amount: link.value,
+                description: `Clique no link: ${link.name}`,
+                date: new Date().toISOString(),
+                status: 'completed'
+            });
+
+            link.clicks = (link.clicks || 0) + 1;
+            link.earnings = (link.earnings || 0) + link.value;
+
+            showToast(`💰 Você ganhou R$ ${link.value.toFixed(2)} com um clique!`, 'success');
+
+            setTimeout(() => {
+                window.open(link.destinationUrl, '_blank');
+            }, 300);
+
+            updateDashboard();
+            updateWallet();
+            loadLinks();
+        }
+
+        // =============================================
+        // ===== LINK ACTIONS =====
+        // =============================================
+        function copyLink(linkId) {
+            const link = DB.links.find(l => l.id === linkId);
+            if (!link) return;
+
+            const trackingUrl = `${window.location.origin}${window.location.pathname}?ref=${link.id}`;
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(trackingUrl).then(() => {
+                    showToast('Link copiado para a área de transferência!', 'success');
+                }).catch(() => {
+                    fallbackCopy(trackingUrl);
+                });
+            } else {
+                fallbackCopy(trackingUrl);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Link copiado para a área de transferência!', 'success');
+        }
+
+        function shareLink(linkId) {
+            const link = DB.links.find(l => l.id === linkId);
+            if (!link) return;
+
+            const trackingUrl = `${window.location.origin}${window.location.pathname}?ref=${link.id}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: link.name,
+                    text: `💰 Ganhe dinheiro com este link! ${link.name}`,
+                    url: trackingUrl
+                }).catch(() => {});
+            } else {
+                copyLink(linkId);
+            }
+        }
+
+        function deleteLink(linkId) {
+            if (!confirm('Tem certeza que deseja excluir este link?')) return;
+            
+            const index = DB.links.findIndex(l => l.id === linkId);
+            if (index !== -1) {
+                DB.links.splice(index, 1);
+                showToast('Link excluído com sucesso');
+                loadLinks();
+                updateDashboard();
+            }
+        }
+
+        // =============================================
+        // ===== LINK DETAILS =====
+        // =============================================
+        function showLinkDetails(linkId) {
+            const link = DB.links.find(l => l.id === linkId);
+            if (!link) return;
+
+            const linkClicks = DB.clicks.filter(c => c.linkId === link.id);
+            const totalClicks = linkClicks.length;
+            const totalEarned = linkClicks.reduce((sum, c) => sum + c.value, 0);
+            const uniqueVisitors = new Set(linkClicks.map(c => c.ip || c.sessionId)).size;
+
+            document.getElementById('detailLinkTitle').textContent = link.name;
+            
+            document.getElementById('linkDetailsContent').innerHTML = `
+                <div style="margin-bottom: 16px;">
+                    <p style="color: var(--gray); font-size: 14px;">
+                        <i class="fas fa-link"></i> URL: 
+                        <a href="#" onclick="trackClick('${link.id}')" style="color: var(--info); text-decoration: none;">
+                            ${link.destinationUrl}
+                        </a>
+                    </p>
+                    <p style="color: var(--gray); font-size: 14px; margin-top: 4px;">
+                        <i class="fas fa-tag"></i> Categoria: ${link.category || 'Geral'}
+                    </p>
+                    ${link.description ? `<p style="color: var(--gray); font-size: 14px; margin-top: 4px;">📝 ${link.description}</p>` : ''}
+                    <p style="color: var(--gray); font-size: 14px; margin-top: 4px;">
+                        <i class="fas fa-calendar"></i> Criado em: ${new Date(link.createdAt).toLocaleDateString('pt-BR')}
+                    </p>
+                    <p style="color: var(--gray); font-size: 14px; margin-top: 4px;">
+                        <i class="fas ${link.active ? 'fa-check-circle' : 'fa-times-circle'}" 
+                           style="color: ${link.active ? 'var(--success)' : 'var(--primary)'};">
+                        </i> Status: ${link.active ? 'Ativo' : 'Inativo'}
+                    </p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                    <div style="background: var(--light-gray); padding: 12px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; font-weight: 700; color: var(--secondary);">${totalClicks}</div>
+                        <div style="font-size: 12px; color: var(--gray);">Total Cliques</div>
+                    </div>
+                    <div style="background: var(--light-gray); padding: 12px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; font-weight: 700; color: var(--success);">R$ ${totalEarned.toFixed(2)}</div>
+                        <div style="font-size: 12px; color: var(--gray);">Total Ganho</div>
+                    </div>
+                    <div style="background: var(--light-gray); padding: 12px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; font-weight: 700; color: var(--info);">${uniqueVisitors}</div>
+                        <div style="font-size: 12px; color: var(--gray);">Visitantes Únicos</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <h4 style="font-size: 14px; margin-bottom: 8px;">Últimos Cliques</h4>
+                    ${linkClicks.length === 0 ? 
+                        '<p style="color: var(--gray); font-size: 14px;">Nenhum clique registrado ainda</p>' :
+                        linkClicks.slice(-5).reverse().map(c => `
+                            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 13px;">
+                                <span>${new Date(c.timestamp).toLocaleString('pt-BR')}</span>
+                                <span style="color: var(--success); font-weight: 600;">+R$ ${c.value.toFixed(2)}</span>
+                            </div>
+                        `).join('')
+                    }
+                </div>
+
+                <div style="display: flex; gap: 8px;">
+                    <button onclick="document.getElementById('linkDetailsModal').classList.remove('show'); trackClick('${link.id}')" 
+                            style="flex: 1; padding: 12px; background: var(--primary); color: var(--white); border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        <i class="fas fa-external-link-alt"></i> Testar Link
+                    </button>
+                    <button onclick="document.getElementById('linkDetailsModal').classList.remove('show')" 
+                            style="flex: 1; padding: 12px; background: var(--light-gray); border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        Fechar
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('linkDetailsModal').classList.add('show');
+        }
+
+        function closeLinkDetails() {
+            document.getElementById('linkDetailsModal').classList.remove('show');
+        }
+
+        // =============================================
+        // ===== WALLET =====
+        // =============================================
+        function updateWallet() {
+            if (!DB.currentUser) return;
+            
+            document.getElementById('walletBalance').textContent = `R$ ${DB.currentUser.balance.toFixed(2)}`;
+            document.getElementById('withdrawBalance').textContent = `R$ ${DB.currentUser.balance.toFixed(2)}`;
+            
+            const userTransactions = DB.transactions
+                .filter(t => t.userId === DB.currentUser.id)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const container = document.getElementById('transactionsList');
+
+            if (userTransactions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Nenhuma transação encontrada</p>
+                        <p class="sub">Compartilhe links para começar a ganhar!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = userTransactions.map(t => {
+                const isEarning = t.type === 'earning';
+                const icon = isEarning ? 'fa-arrow-down' : 'fa-arrow-up';
+                const iconClass = isEarning ? 'earning' : 'withdrawal';
+                const amountClass = isEarning ? 'positive' : 'negative';
+                const sign = isEarning ? '+' : '-';
+                const date = new Date(t.date);
+                const dateStr = date.toLocaleDateString('pt-BR');
+                const timeStr = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+                const statusMap = { 'completed': 'Concluído', 'pending': 'Pendente', 'failed': 'Falhou' };
+
+                return `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon ${iconClass}">
+                                <i class="fas ${icon}"></i>
+                            </div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">${t.description}</div>
+                                <div class="transaction-date">${dateStr} às ${timeStr}</div>
+                                <span class="transaction-status ${t.status}">${statusMap[t.status] || t.status}</span>
+                            </div>
+                        </div>
+                        <div class="transaction-amount ${amountClass}">
+                            ${sign} R$ ${t.amount.toFixed(2)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function switchWalletTab(tab, btn) {
+            document.querySelectorAll('.wallet-tabs button').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            if (tab === 'transactions') {
+                document.getElementById('transactionsTab').style.display = 'block';
+                document.getElementById('withdrawTab').style.display = 'none';
+                updateWallet();
+            } else {
+                document.getElementById('transactionsTab').style.display = 'none';
+                document.getElementById('withdrawTab').style.display = 'block';
+                updateWallet();
+            }
+        }
+
+        // =============================================
+        // ===== WITHDRAW =====
+        // =============================================
+        async function handleWithdraw() {
+            if (!DB.currentUser) {
+                showToast('Faça login para solicitar saque', 'error');
+                return;
+            }
+
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const pixKey = document.getElementById('pixKey').value.trim();
+            const messageEl = document.getElementById('withdrawMessage');
+
+            messageEl.className = 'withdraw-message';
+            messageEl.textContent = '';
+
+            if (!amount || amount < 10) {
+                messageEl.className = 'withdraw-message error';
+                messageEl.textContent = '⚠️ Valor mínimo para saque é R$ 10,00';
+                return;
+            }
+
+            if (!pixKey) {
+                messageEl.className = 'withdraw-message error';
+                messageEl.textContent = '⚠️ Informe uma chave PIX válida';
+                return;
+            }
+
+            if (amount > DB.currentUser.balance) {
+                messageEl.className = 'withdraw-message error';
+                messageEl.textContent = '⚠️ Saldo insuficiente para este saque';
+                return;
+            }
+
+            showLoading('Processando saque...');
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            DB.currentUser.balance -= amount;
+
+            DB.transactions.push({
+                id: 'withdraw_' + Date.now(),
+                userId: DB.currentUser.id,
+                type: 'withdrawal',
+                amount: amount,
+                description: `Saque via PIX para: ${pixKey}`,
+                date: new Date().toISOString(),
+                status: 'pending'
+            });
+
+            hideLoading();
+
+            messageEl.className = 'withdraw-message success';
+            messageEl.textContent = `✅ Saque de R$ ${amount.toFixed(2)} solicitado com sucesso! Enviaremos para sua chave PIX em até 24h.`;
+
+            document.getElementById('withdrawAmount').value = '';
+            document.getElementById('pixKey').value = '';
+
+            updateDashboard();
+            updateWallet();
+            showToast(`Saque de R$ ${amount.toFixed(2)} solicitado com sucesso!`, 'success');
+        }
+
+        // =============================================
+        // ===== STATUS BAR TIME =====
+        // =============================================
+        function updateStatusTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('statusTime').textContent = `${hours}:${minutes}`;
+        }
+
+        updateStatusTime();
+        setInterval(updateStatusTime, 10000);
+
+        // =============================================
+        // ===== MODAL CLOSE ON OUTSIDE CLICK =====
+        // =============================================
+        document.getElementById('addLinkModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAddLinkModal();
+        });
+
+        document.getElementById('linkDetailsModal').addEventListener('click', function(e) {
+            if (e.target === this) closeLinkDetails();
+        });
+
+        // =============================================
+        // ===== CHECK FOR REFERRAL ON LOAD =====
+        // =============================================
+        function checkReferral() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const ref = urlParams.get('ref');
+            if (ref) {
+                const link = DB.links.find(l => l.id === ref);
+                if (link && link.active) {
+                    if (DB.currentUser && link.userId !== DB.currentUser.id) {
+                        setTimeout(() => {
+                            trackClick(ref);
+                        }, 500);
+                    }
+                }
+            }
+        }
+
+        // =============================================
+        // ===== INITIALIZATION =====
+        // =============================================
+        // Criar usuário demo
+        if (!DB.users.find(u => u.email === 'demo@email.com')) {
+            const demoUser = {
+                id: 'demo123',
+                name: 'Usuário Demo',
+                email: 'demo@email.com',
+                password: '123456',
+                balance: 12.50,
+                totalEarned: 15.00,
+                totalWithdrawn: 2.50,
+                totalClicks: 25,
+                createdAt: new Date().toISOString()
+            };
+            DB.users.push(demoUser);
+
+            // Criar links demo
+            const demoLinks = [
+                {
+                    id: 'LNK0001',
+                    userId: 'demo123',
+                    name: 'Vídeo React Native Top',
+                    destinationUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                    value: 0.50,
+                    category: 'video',
+                    description: 'Melhor tutorial de React Native',
+                    active: true,
+                    createdAt: new Date(Date.now() - 86400000).toISOString(),
+                    clicks: 2,
+                    earnings: 1.00
+                },
+                {
+                    id: 'LNK0002',
+                    userId: 'demo123',
+                    name: 'Promoção Exclusiva',
+                    destinationUrl: 'https://www.mercadolivre.com.br',
+                    value: 1.00,
+                    category: 'promocao',
+                    description: 'Ofertas imperdíveis',
+                    active: true,
+                    createdAt: new Date(Date.now() - 172800000).toISOString(),
+                    clicks: 1,
+                    earnings: 1.00
+                }
+            ];
+            DB.links.push(...demoLinks);
+
+            // Adicionar cliques demo
+            const demoClicks = [
+                { id: 'click1', linkId: 'LNK0001', userId: 'demo123', value: 0.50, sessionId: 'session1', ip: '127.0.0.1', userAgent: 'Chrome', timestamp: new Date(Date.now() - 3600000).toISOString() },
+                { id: 'click2', linkId: 'LNK0001', userId: 'demo123', value: 0.50, sessionId: 'session2', ip: '127.0.0.1', userAgent: 'Firefox', timestamp: new Date(Date.now() - 7200000).toISOString() },
+                { id: 'click3', linkId: 'LNK0002', userId: 'demo123', value: 1.00, sessionId: 'session3', ip: '127.0.0.1', userAgent: 'Safari', timestamp: new Date(Date.now() - 10800000).toISOString() }
+            ];
+            DB.clicks.push(...demoClicks);
+
+            // Transações demo
+            DB.transactions.push(
+                { id: 't1', userId: 'demo123', type: 'earning', amount: 0.50, description: 'Clique no link: Vídeo React Native Top', date: new Date(Date.now() - 3600000).toISOString(), status: 'completed' },
+                { id: 't2', userId: 'demo123', type: 'earning', amount: 0.50, description: 'Clique no link: Vídeo React Native Top', date: new Date(Date.now() - 7200000).toISOString(), status: 'completed' },
+                { id: 't3', userId: 'demo123', type: 'earning', amount: 1.00, description: 'Clique no link: Promoção Exclusiva', date: new Date(Date.now() - 10800000).toISOString(), status: 'completed' },
+                { id: 't4', userId: 'demo123', type: 'withdrawal', amount: 2.50, description: 'Saque via PIX para: demo@email.com', date: new Date(Date.now() - 14400000).toISOString(), status: 'completed' }
+            );
+        }
+
+        console.log('💡 Use demo@email.com / 123456 para testar');
+        console.log('🔗 Sistema de Monetização de Links carregado com sucesso!');
+        console.log('📊 Cada clique gera ganhos automáticos!');
+
+        // Verificar referência ao carregar
+        checkReferral();
+    </script>
+</body>
+</html>
